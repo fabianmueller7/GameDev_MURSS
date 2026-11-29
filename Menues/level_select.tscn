@@ -58,7 +58,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Back to Main Menu"
 
-[node name="GeneratorButton" type="Button" parent="."]
+[node name="GeneratorButton" type="Button" parent="." unique_id=2078436282]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

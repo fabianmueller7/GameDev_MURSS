@@ -6,8 +6,9 @@ const COMPLETED_COLOR := Color(0.45, 0.9, 0.45)
 # Button -> level it starts (Level4Button has no level yet)
 @onready var level_buttons := {
 	$VBoxContainer/GridContainer/Level1Button: "res://Levels/level_1.tscn",
-	$VBoxContainer/GridContainer/Level2Button: "res://Levels/Generated/generated_level_2.tscn",
-	$VBoxContainer/GridContainer/Level3Button: "res://Levels/Generated/generated_level_421275.tscn",
+	$VBoxContainer/GridContainer/Level2Button: "res://Levels/level_2.tscn",
+	$VBoxContainer/GridContainer/Level3Button: "res://Levels/level_3.tscn",
+	$VBoxContainer/GridContainer/Level4Button: "res://Levels/level_4.tscn",
 }
 
 func _ready() -> void:
