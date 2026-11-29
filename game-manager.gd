@@ -5,6 +5,13 @@ const SLOT_COUNT := 4
 const PROGRESS_FILE := "user://progress.cfg"
 # Maps from the Level Generator page are built on the fly, they are not tracked as completed
 const GENERATOR_SCENE := "res://Tools/map_generator.tscn"
+# The campaign in playing order (Level Select buttons, "Next level" on the victory screen)
+const LEVELS: Array[String] = [
+	"res://Levels/level_1.tscn",
+	"res://Levels/level_2.tscn",
+	"res://Levels/level_3.tscn",
+	"res://Levels/level_4.tscn",
+]
 
 # Inventory: each slot holds a Collectible.ItemType (or null when empty)
 # and how many uses that item has left
@@ -44,6 +51,13 @@ func win_level() -> void:
 		completed_levels[current_level_path] = true
 		_save_progress()
 	level_won.emit()
+
+# The level after the current one, or "" after the last level and for generated maps
+func next_level_path() -> String:
+	var index := LEVELS.find(current_level_path)
+	if index < 0 or index >= LEVELS.size() - 1:
+		return ""
+	return LEVELS[index + 1]
 
 func is_level_completed(level_path: String) -> bool:
 	return completed_levels.has(level_path)

@@ -1,6 +1,6 @@
 extends Control
 ## Shown when the player finishes the level (GameManager.level_won). The game stays paused until
-## the player restarts the level or goes back to the main menu.
+## the player goes on to the next level, restarts this one or goes back to the main menu.
 
 var has_won: bool = false:
 	set(value):
@@ -17,6 +17,7 @@ var has_won: bool = false:
 func _ready() -> void:
 	visible = false
 	GameManager.level_won.connect(_on_level_won)
+	$VBoxContainer/NextButton.pressed.connect(_on_next_pressed)
 	$VBoxContainer/RestartButton.pressed.connect(_on_restart_pressed)
 	$VBoxContainer/MenuButton.pressed.connect(_on_main_menu_pressed)
 
@@ -28,7 +29,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_level_won() -> void:
+	# No next level after the last one and on generated maps
+	$VBoxContainer/NextButton.visible = GameManager.next_level_path() != ""
 	has_won = true
+
+
+# Loads the next level of GameManager.LEVELS into the game scene (same as picking it in Level Select)
+func _on_next_pressed() -> void:
+	var next := GameManager.next_level_path()
+	if next == "":
+		return
+	has_won = false
+	GameManager.current_level_path = next
+	GameManager.reset_game()
 
 
 func _on_restart_pressed() -> void:
