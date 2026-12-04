@@ -28,6 +28,16 @@ func _ready() -> void:
 	$VBoxContainer.move_child(seed_label, $VBoxContainer/Label.get_index() + 1)
 	seed_label.visible = false
 
+	# The controls on the right while paused (the same list as at the start of a level)
+	var controls := preload("res://Menues/controls_hint.gd").new() as PanelContainer
+	controls.set("auto_fade", false)
+	controls.set("font_size", 22)
+	controls.set("title", "Controls")
+	add_child(controls)
+	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 60)
+	controls.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	controls.grow_vertical = Control.GROW_DIRECTION_BOTH
+
 	# Connect buttons
 	$VBoxContainer/ResumeButton.pressed.connect(_on_resume_pressed)
 	$VBoxContainer/RespawnButton.pressed.connect(_on_respawn_pressed)

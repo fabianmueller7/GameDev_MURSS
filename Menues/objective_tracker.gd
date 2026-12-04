@@ -36,6 +36,13 @@ func _ready() -> void:
 	visible = false
 
 
+# Paused (e.g. the finale right after planting the bomb): one last update, so the list shows
+# what was just done instead of freezing on the old state
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and _scanned:
+		_refresh()
+
+
 func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer > 0.0:

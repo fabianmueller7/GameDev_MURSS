@@ -20,6 +20,13 @@ func _ready() -> void:
 	visible = false
 
 
+# The game was paused (pause menu, caught, finale after planting the bomb): no prompt is
+# left standing on screen while _process does not run
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		visible = false
+
+
 func _process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var target: Node3D = _current_target(player) if player else null
