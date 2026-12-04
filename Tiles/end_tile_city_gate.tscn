@@ -1,47 +1,53 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://6mcg8eu5hfyo"]
 
 [ext_resource type="PackedScene" uid="uid://cr523uenw7yqq" path="res://Assets/BuiltAssets/tile_floor.tscn" id="1_floor"]
 [ext_resource type="PackedScene" uid="uid://bdv8ifo8w2083" path="res://Assets/BuiltAssets/wall.tscn" id="2_fence"]
 [ext_resource type="PackedScene" uid="uid://74r5iippio14" path="res://Assets/BuiltAssets/cottage_small.tscn" id="3_cottage"]
-[ext_resource type="PackedScene" path="res://Assets/BuiltAssets/city_gate.tscn" id="4_gate"]
+[ext_resource type="PackedScene" uid="uid://5ujy53ety0gg" path="res://Assets/BuiltAssets/city_gate.tscn" id="4_gate"]
 [ext_resource type="PackedScene" uid="uid://b2ksfp6yi6dev" path="res://Assets/BuiltAssets/hiding-barrel.tscn" id="5_barrel"]
 [ext_resource type="PackedScene" path="res://Assets/BuiltAssets/Lights/wall_lantern.tscn" id="98_walllantern"]
 
-[node name="EndTileCityGate" type="Node3D"]
+[node name="EndTileCityGate" type="Node3D" unique_id=1358770806]
 
-[node name="Floor" parent="." instance=ExtResource("1_floor")]
+[node name="Floor" parent="." unique_id=162306309 instance=ExtResource("1_floor")]
 
-[node name="CityGate" parent="." instance=ExtResource("4_gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
+[node name="FenceEast" parent="Floor" unique_id=305618915 instance=ExtResource("2_fence")]
+transform = Transform3D(-3.278354e-08, 0, 1, 0, 1, 0, -0.75, 0, -4.371139e-08, -5.85, 0, -0.25454974)
 
-[node name="Buildings" type="Node3D" parent="."]
+[node name="FenceEast2" parent="Floor" unique_id=702601084 instance=ExtResource("2_fence")]
+transform = Transform3D(-3.278354e-08, 0, 1, 0, 1, 0, -0.75, 0, -4.371139e-08, -5.85, 0, -3.7468219)
 
-[node name="CottageWest" parent="Buildings" instance=ExtResource("3_cottage")]
+[node name="CityGate" parent="." unique_id=406057039 instance=ExtResource("4_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.545845)
+
+[node name="Buildings" type="Node3D" parent="." unique_id=1170231151]
+
+[node name="CottageWest" parent="Buildings" unique_id=824698893 instance=ExtResource("3_cottage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, 3.7)
 
-[node name="CottageEast" parent="Buildings" instance=ExtResource("3_cottage")]
+[node name="CottageEast" parent="Buildings" unique_id=1830075285 instance=ExtResource("3_cottage")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.7, 0, 3.7)
 
-[node name="Walls" type="Node3D" parent="."]
+[node name="Walls" type="Node3D" parent="." unique_id=665511934]
 
-[node name="FenceEntryWest" parent="Walls" instance=ExtResource("2_fence")]
+[node name="FenceEntryWest" parent="Walls" unique_id=1718430741 instance=ExtResource("2_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 5.85)
 
-[node name="FenceEntryEast" parent="Walls" instance=ExtResource("2_fence")]
+[node name="FenceEntryEast" parent="Walls" unique_id=1699823463 instance=ExtResource("2_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 5.85)
 
-[node name="FenceWest" parent="Walls" instance=ExtResource("2_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.85, 0, -1.4)
+[node name="FenceEast" parent="Walls" unique_id=1614950752 instance=ExtResource("2_fence")]
+transform = Transform3D(-3.278354e-08, 0, 1, 0, 1, 0, -0.75, 0, -4.371139e-08, 5.85, 0, -0.25454974)
 
-[node name="FenceEast" parent="Walls" instance=ExtResource("2_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.85, 0, -1.4)
+[node name="FenceEast2" parent="Walls" unique_id=282402709 instance=ExtResource("2_fence")]
+transform = Transform3D(-3.278354e-08, 0, 1, 0, 1, 0, -0.75, 0, -4.371139e-08, 5.85, 0, -3.7468219)
 
-[node name="Props" type="Node3D" parent="."]
+[node name="Props" type="Node3D" parent="." unique_id=1386913180]
 
-[node name="HidingBarrel1" parent="Props" instance=ExtResource("5_barrel")]
+[node name="HidingBarrel1" parent="Props" unique_id=1642733397 instance=ExtResource("5_barrel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0, -3.2)
 
-[node name="Lights" type="Node3D" parent="."]
+[node name="Lights" type="Node3D" parent="." unique_id=1426852922]
 
-[node name="WallLantern1" parent="Lights" instance=ExtResource("98_walllantern")]
+[node name="WallLantern1" parent="Lights" unique_id=1599662818 instance=ExtResource("98_walllantern")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 1.9, 3.7)

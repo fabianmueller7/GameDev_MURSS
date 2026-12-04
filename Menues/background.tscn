@@ -3,28 +3,89 @@
 [ext_resource type="PackedScene" uid="uid://bevunoamjsphp" path="res://Assets/BuiltAssets/house.tscn" id="2_u7cx7"]
 [ext_resource type="PackedScene" uid="uid://bi3d33qdu4ngs" path="res://Assets/Player/spy_character.glb" id="3_iynih"]
 [ext_resource type="PackedScene" uid="uid://hdwrqsv3ybyq" path="res://Assets/floor.tscn" id="4_u7cx7"]
+[ext_resource type="Texture2D" uid="uid://c0kwy48fqdqrb" path="res://Assets/BuiltAssets/T_FloorBrick_Light.png" id="5_floor"]
 
+[sub_resource type="ProceduralSkyMaterial" id="Sky_moon"]
+sky_top_color = Color(0.015, 0.025, 0.06, 1)
+sky_horizon_color = Color(0.07, 0.1, 0.16, 1)
+sky_curve = 0.2
+ground_bottom_color = Color(0.01, 0.012, 0.02, 1)
+ground_horizon_color = Color(0.07, 0.1, 0.16, 1)
+sun_angle_max = 1.5
+sun_curve = 0.02
+
+[sub_resource type="Sky" id="Sky_bg"]
+sky_material = SubResource("Sky_moon")
 
 [sub_resource type="Environment" id="Environment_ifpyu"]
 background_mode = 2
-background_energy_multiplier = 0.5
-ambient_light_source = 3
-ambient_light_color = Color(0.24780053, 0, 0.38109186, 1)
-ambient_light_sky_contribution = 0.8
-ambient_light_energy = 0.2
+sky = SubResource("Sky_bg")
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.26, 0.38, 1)
+ambient_light_energy = 0.3
+reflected_light_source = 2
 tonemap_mode = 3
+tonemap_exposure = 1.05
+ssr_enabled = true
+ssr_max_steps = 96
+ssr_fade_in = 0.1
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 2.5
+ssil_enabled = true
 glow_enabled = true
-glow_intensity = 0.8
-glow_bloom = 0.1
+glow_intensity = 0.7
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.1
-volumetric_fog_albedo = Color(0.3491902, 0.38109186, 0.42358288, 1)
-volumetric_fog_emission = Color(0, 0, 0.14644991, 1)
+volumetric_fog_density = 0.04
+volumetric_fog_albedo = Color(0.55, 0.65, 0.8, 1)
+volumetric_fog_emission = Color(0.01, 0.015, 0.03, 1)
+volumetric_fog_anisotropy = 0.6
 adjustment_enabled = true
-adjustment_contrast = 1.1
-adjustment_saturation = 0.8
+adjustment_contrast = 1.22
+adjustment_saturation = 1.15
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_ckr0i"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wet_ground"]
+albedo_color = Color(0.32, 0.34, 0.4, 1)
+albedo_texture = ExtResource("5_floor")
+roughness = 0.12
+specular_mode = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="PlaneMesh" id="Plane_ground"]
+material = SubResource("Mat_wet_ground")
+size = Vector2(60, 60)
+
+[sub_resource type="ParticleProcessMaterial" id="Rain_process"]
+emission_shape = 3
+emission_box_extents = Vector3(6, 0.5, 6)
+direction = Vector3(0.15, -1, 0.05)
+spread = 2.0
+initial_velocity_min = 13.0
+initial_velocity_max = 16.0
+gravity = Vector3(0, -2, 0)
+collision_mode = 2
+collision_use_scale = true
+
+[sub_resource type="StandardMaterial3D" id="Rain_mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.65, 0.78, 0.95, 0.24)
+billboard_mode = 2
+distance_fade_mode = 1
+distance_fade_min_distance = 0.4
+distance_fade_max_distance = 2.0
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Rain_drop"]
+material = SubResource("Rain_mat")
+size = Vector2(0.008, 0.38)
 
 [node name="Background" type="Node3D" unique_id=1968647247]
 
@@ -36,15 +97,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.891488, 0.00835228, 0.3168
 
 [node name="Floor" parent="." unique_id=1785901491 instance=ExtResource("4_u7cx7")]
 
+[node name="WetGround" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("Plane_ground")
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=434979502]
 transform = Transform3D(0.2965108, 0.5171505, 0.80289274, 0, 0.84069943, -0.5415021, -0.95502955, 0.16056122, 0.24927643, -0.91076374, 0.7020483, -0.18599427)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=583247082]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5095577, 3.910403, -2.6694818)
-light_color = Color(0.7977378, 0.8808251, 0.9776916, 1)
-light_energy = 0.4
+transform = Transform3D(0.9430, -0.1614, 0.2910, 0.0000, 0.8745, 0.4851, -0.3328, -0.4574, 0.8246, -2.5095577, 3.910403, -2.6694818)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 0.85
+light_volumetric_fog_energy = 1.0
 shadow_enabled = true
-sky_mode = 1
 
 [node name="spy_character" parent="." unique_id=307275390 instance=ExtResource("3_iynih")]
 transform = Transform3D(0.7388448, 0, 0.67387563, 0, 1, 0, -0.67387563, 0, 0.7388448, -1.8022134, 0, -1.0389812)
@@ -55,6 +120,22 @@ camera_attributes = SubResource("CameraAttributesPractical_ckr0i")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=238841178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.372802, 2.0597644, 0.12532365)
-light_color = Color(0.9999972, 0.5941919, 0.44859833, 1)
-light_energy = 2.0
+light_color = Color(1, 0.55, 0.24, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
 omni_range = 8.0
+
+[node name="Rain" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 8, -1.5)
+amount = 6000
+lifetime = 0.9
+preprocess = 1.0
+visibility_aabb = AABB(-10, -12, -10, 20, 14, 20)
+process_material = SubResource("Rain_process")
+draw_pass_1 = SubResource("Rain_drop")
+
+[node name="RainCollision" type="GPUParticlesCollisionHeightField3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 5, -1)
+size = Vector3(16, 12, 16)
+resolution = 3
