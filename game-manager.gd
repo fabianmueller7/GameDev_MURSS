@@ -111,6 +111,18 @@ func use_selected_item() -> void:
 		slots[selected_slot] = null
 	inventory_updated.emit()
 
+# Uses up one use of an item in whatever slot it is (key, bomb: the player doesn't have to select
+# them). Returns false if the player doesn't have it.
+func consume_item(item_type: Collectible.ItemType) -> bool:
+	var slot := slots.find(item_type)
+	if slot == -1:
+		return false
+	slot_uses[slot] -= 1
+	if slot_uses[slot] <= 0:
+		slots[slot] = null
+	inventory_updated.emit()
+	return true
+
 # Removes the item in the selected slot and returns it (null if the slot was empty)
 func take_selected_item() -> Variant:
 	var item = slots[selected_slot]

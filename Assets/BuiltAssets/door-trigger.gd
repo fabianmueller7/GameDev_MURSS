@@ -12,6 +12,7 @@ var sound_player: AudioStreamPlayer3D
 var _shimmer_light: OmniLight3D
 var _sparkles: CPUParticles3D
 var _shimmer_tween: Tween
+var _player: Node3D   # the player while standing at the door
 
 var is_open: bool = false
 
@@ -28,20 +29,39 @@ func _on_body_entered(body: Node3D) -> void:
 		return # Already open, let them through!
 
 	if body.is_in_group("player"):
+		_player = body
 		body.add_nearby_target(self)  # the hint is shown above the object (Menues/interaction_prompt.gd)
+		_auto_unlock()
 
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
+		_player = null
 		body.remove_nearby_target(self)
 
-# Called by the player when they use an item here. Returns true if the item was used up.
+# Also when the player picks the key up right here
+func _physics_process(_delta: float) -> void:
+	if _player and not is_open:
+		_auto_unlock()
+
+# The key is used by itself as soon as the player stands at the door with it, in whatever slot it is
+func _auto_unlock() -> void:
+	if is_open or not GameManager.consume_item(Collectible.ItemType.KEY):
+		return
+	_unlock()
+	if is_instance_valid(_player) and _player.has_method("make_noise"):
+		_player.call("make_noise", _player.get("item_noise_radius"))   # like using an item with E
+
+# Called by the player when they use an item here (E). Returns true if the item was used up.
 func try_use_item(item_type: Collectible.ItemType) -> bool:
 	if is_open or item_type != Collectible.ItemType.KEY:
 		return false
+	_unlock()
+	return true
+
+func _unlock() -> void:
 	is_open = true
 	GameManager.show_message.emit("You unlocked the door with the Key!")
 	open_door()
-	return true
 
 func open_door() -> void:
 	sound_player.play()
@@ -126,10 +146,6 @@ func _stop_shimmer() -> void:
 
 # Shown above the door (Menues/interaction_prompt.gd)
 func get_prompt(_player: Node) -> String:
-	if is_open:
-		return ""
-	if GameManager.get_selected_item() == Collectible.ItemType.KEY:
-		return "[E] Unlock"
-	if GameManager.has_item(Collectible.ItemType.KEY):
-		return "Select the Key, then [E]"
+	if is_open or GameManager.has_item(Collectible.ItemType.KEY):
+		return ""   # (with the key it opens by itself)
 	return "Locked: needs the Key"
