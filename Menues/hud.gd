@@ -96,7 +96,8 @@ func update_inventory() -> void:
 		else:
 			slot_labels[i].text = Collectible.item_name(item)
 			slot_labels[i].add_theme_color_override("font_color", Collectible.ITEM_COLORS[item].lightened(0.4))
-			uses_labels[i].text = "x%d" % GameManager.slot_uses[i] if Collectible.MAX_USES[item] > 1 else ""
+			var counted: bool = Collectible.MAX_USES[item] > 1 or Collectible.is_stackable(item)
+			uses_labels[i].text = "x%d" % GameManager.slot_uses[i] if counted else ""
 
 func setup_stamina_bar() -> void:
 	var background := StyleBoxFlat.new()

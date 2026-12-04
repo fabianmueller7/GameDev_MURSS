@@ -13,7 +13,8 @@ collision_mask = 7
 script = ExtResource("1_pt4wx")
 patrol_speed = 0.0
 chase_speed = 0.0
-detect_range = 20.0
+detect_range = 12.0
+view_angle = 20.0
 model_scene = ExtResource("2_watch")
 attack_animation = ""
 
@@ -31,4 +32,4 @@ radius = 0.6
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=2097182286]
 transform = Transform3D(1, 0, 0, 0, 0.7262565, 0.6874238, 0, -0.6874238, 0.7262565, 0, 1.1580708, 0)
-spot_range = 20.0
+spot_range = 12.0

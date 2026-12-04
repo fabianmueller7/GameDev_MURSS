@@ -81,8 +81,15 @@ func has_item(item_type: Collectible.ItemType) -> bool:
 	return slots.has(item_type)
 
 # Puts the item into the selected slot if it is free, otherwise into the first free slot.
+# Stackable items (coins) go onto the stack that is already there, even with a full inventory.
 # Returns false when the inventory is full.
 func add_item(item_type: Collectible.ItemType, uses: int) -> bool:
+	if Collectible.is_stackable(item_type):
+		var stack := slots.find(item_type)
+		if stack != -1:
+			slot_uses[stack] += uses
+			inventory_updated.emit()
+			return true
 	var slot := selected_slot if slots[selected_slot] == null else slots.find(null)
 	if slot == -1:
 		return false

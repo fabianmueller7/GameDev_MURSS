@@ -171,9 +171,9 @@ func _move(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, direction.z * speed, speed * delta * 8.0)
 
 		if paranoid_component and not chasing and not distracted:
-			var is_looking_back = paranoid_component.process_behavior(self, delta)
-			if is_looking_back:
-				direction = -direction
+			# Paranoid: slowly turns around to look back, while walking on (paranoid_component.gd)
+			var look_away: float = paranoid_component.process_behavior(self, delta)
+			direction = direction.rotated(Vector3.UP, look_away)
 
 		if direction.length() > 0.01:
 			look_at(global_position + direction, Vector3.UP)

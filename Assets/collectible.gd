@@ -17,6 +17,9 @@ const MAX_USES := {
 	ItemType.COIN: 1 
 }
 
+# Items of these types pile up in one inventory slot (the HUD shows how many: x3)
+const STACKABLE := [ItemType.COIN]
+
 const ITEM_COLORS := { 
 	ItemType.KEY: Color(1, 0.8, 0.1), 
 	ItemType.BOMB: Color(0.15, 0.15, 0.15), 
@@ -64,6 +67,9 @@ var current_skin: Node3D = null
 
 static func item_name(type: ItemType) -> String:
 	return ITEM_NAMES[type]
+
+static func is_stackable(type: ItemType) -> bool:
+	return STACKABLE.has(type)
 
 func remaining_uses() -> int:
 	return uses if uses > 0 else MAX_USES[item_type]
@@ -116,4 +122,6 @@ func _on_body_exited(body: Node3D) -> void:
 
 # Shown above the item while the player can pick it up (Menues/interaction_prompt.gd)
 func get_prompt(_player: Node) -> String:
+	if is_stackable(item_type) and remaining_uses() > 1:
+		return "[F] Pick up %d %ss" % [remaining_uses(), item_name(item_type)]
 	return "[F] Pick up %s" % item_name(item_type)

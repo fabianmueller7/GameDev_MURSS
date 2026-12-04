@@ -6,10 +6,25 @@ extends Enemy
 @export var alarm_hold_time := 1.0      # Keeps ringing this long after losing sight of the player
 @export var alert_radius := 36.0        # Only guards this close (on the ground, 3 cells of 12 m) hear the alarm
 
+@export_group("View display")
+## The sight is drawn on the ground as a cone in the colour of the light, cut off where walls
+## and houses block the view (the same rays the watchman sees with)
+@export var cone_rays := 32
+@export var cone_alpha := 0.22          # opacity near the watchman, fades to a third at the far end
+## The spotlight is aimed so it lights the ground from this distance in front of the watchman to
+## detect_range (and throws shadows behind houses)
+@export var light_near := 1.0
+@export var light_energy := 1.6
+@export var light_position := Vector3(0, 1.3, -0.4)   # head height, a bit in front of the face
+
 var watch_timer := 0.0
 var target_yaw := 0.0
 var alarm_timer := 0.0
 var model_snapped := false
+var _cone: MeshInstance3D
+var _cone_mesh: ImmediateMesh
+var _cone_angle := 0.0
+var _ground_y := 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -18,6 +33,10 @@ func _ready() -> void:
 		agent.queue_free()
 	if anim and anim.has_animation("Alarm"):
 		anim.get_animation("Alarm").loop_mode = Animation.LOOP_LINEAR
+	_ground_y = global_position.y + model_offset.y
+	_cone_angle = view_angle
+	_aim_light()
+	_setup_cone()
 
 func _physics_process(delta: float) -> void:
 	# Watchtowers don't walk, use gravity, or follow patrol points, 
@@ -102,3 +121,84 @@ func _snap_model_to_floor() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		model.global_position.y = hit.position.y
+		_ground_y = hit.position.y
+		_aim_light()
+
+
+# ---- showing the sight ----
+
+# A spotlight makes an oval on the ground. Aimed like this it covers the ground from light_near to
+# detect_range in front of the watchman: the cone's lower edge hits the ground at light_near,
+# the upper edge at detect_range.
+func _aim_light() -> void:
+	vision_light.position = light_position
+	var height := maxf(global_position.y + light_position.y - _ground_y, 0.5)
+	var to_near := atan(height / light_near)
+	var to_far := atan(height / detect_range)
+	vision_light.rotation = Vector3(-(to_near + to_far) * 0.5, 0, 0)   # pitch down to the middle
+	vision_light.spot_angle = rad_to_deg(to_near - to_far) * 0.5
+	vision_light.spot_range = Vector2(height, detect_range).length() + 0.5
+	vision_light.light_energy = light_energy
+	vision_light.shadow_enabled = true   # houses and walls throw shadows where it can't see
+
+
+func _setup_cone() -> void:
+	_cone_mesh = ImmediateMesh.new()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_cone = MeshInstance3D.new()
+	_cone.mesh = _cone_mesh
+	_cone.material_override = material
+	_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cone.top_level = true   # drawn in world space, doesn't turn with the watchman
+	add_child(_cone)
+	_cone.global_transform = Transform3D.IDENTITY
+
+
+# The light stays aimed as it is; the ground cone follows the field of view (narrower while
+# watching a coin) and the colour of the light (patrol, alarm, noise)
+func _update_view_cone(delta: float) -> void:
+	_cone_angle = lerpf(_cone_angle, _current_view_angle(), minf(delta * 5.0, 1.0))
+	_draw_cone()
+
+
+# Fan of rays at eye height, like the check in _can_see_player: each ray stops at the first wall
+func _draw_cone() -> void:
+	if _cone_mesh == null:
+		return
+	var eye := global_position + Vector3.UP * eye_height
+	var forward := -global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var reach := _current_detect_range()
+	var half := deg_to_rad(_cone_angle)
+	var space := get_world_3d().direct_space_state
+	var apex := Vector3(global_position.x, _ground_y + 0.04, global_position.z)
+	var color := vision_light.light_color
+
+	var points: Array[Vector3] = []
+	var alphas: Array[float] = []
+	for i in cone_rays + 1:
+		var dir := forward.rotated(Vector3.UP, lerpf(-half, half, float(i) / cone_rays))
+		var dist := reach
+		var query := PhysicsRayQueryParameters3D.create(eye, eye + dir * reach, 0b11)   # floor + houses/props
+		query.exclude = [get_rid()]
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			dist = Vector2(hit.position.x - eye.x, hit.position.z - eye.z).length()
+		points.append(apex + dir * dist)
+		alphas.append(cone_alpha * lerpf(1.0, 0.33, dist / reach))
+
+	_cone_mesh.clear_surfaces()
+	_cone_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in cone_rays:
+		_cone_mesh.surface_set_color(Color(color, cone_alpha))
+		_cone_mesh.surface_add_vertex(apex)
+		_cone_mesh.surface_set_color(Color(color, alphas[i]))
+		_cone_mesh.surface_add_vertex(points[i])
+		_cone_mesh.surface_set_color(Color(color, alphas[i + 1]))
+		_cone_mesh.surface_add_vertex(points[i + 1])
+	_cone_mesh.surface_end()

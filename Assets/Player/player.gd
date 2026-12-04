@@ -202,7 +202,11 @@ func pickup_item(item: Collectible) -> void:
 		return
 
 	pickup_player.play()
-	GameManager.show_message.emit("You picked up the %s!" % Collectible.item_name(item.item_type))
+	var count := item.remaining_uses()
+	if Collectible.is_stackable(item.item_type) and count > 1:
+		GameManager.show_message.emit("You picked up %d %ss!" % [count, Collectible.item_name(item.item_type)])
+	else:
+		GameManager.show_message.emit("You picked up the %s!" % Collectible.item_name(item.item_type))
 	nearby_items.erase(item)
 	item.queue_free()
 
